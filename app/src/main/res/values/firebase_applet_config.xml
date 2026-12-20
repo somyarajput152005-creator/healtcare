@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-carenav-7c07aba7-8cfe-4f64-bf1c-ac0e03b7f600</string>
+    <string name="recaptcha_site_key" translatable="false">6Le5p0wuAAAAACTBJGgCoFvLbHvu9H_Oijys4QYQ</string>
+</resources>

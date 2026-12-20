@@ -1,0 +1,6 @@
+{
+  "name": "CareNav",
+  "description": "AI-powered smart healthcare navigator and medical cost optimization platform for India (configurable brand name).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

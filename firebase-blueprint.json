@@ -1,0 +1,235 @@
+{
+  "entities": {
+    "PatientProfile": {
+      "title": "PatientProfile",
+      "description": "Patient demographic, medical background with consent, and preferences isolated under /users/{userId}.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Patient full or display name." },
+        "email": { "type": "string", "description": "Verified account email." },
+        "city": { "type": "string", "description": "City in India (e.g., Jaipur, Lucknow, Indore)." },
+        "state": { "type": "string", "description": "State in India." },
+        "ageYears": { "type": "integer", "description": "Patient age in years." },
+        "bloodGroup": { "type": "string", "description": "Blood group (e.g., O+, B+, A-)." },
+        "allergies": { "type": "string", "description": "Known allergies text." },
+        "chronicConditions": { "type": "string", "description": "Known chronic conditions text." },
+        "consentMedicalData": { "type": "boolean", "description": "Explicit patient consent to store medical info." },
+        "preferredLanguage": { "type": "string", "enum": ["en", "hi"], "description": "Preferred language (English or Hindi)." },
+        "role": { "type": "string", "enum": ["patient", "hospital_admin"], "description": "UI portal role (not privilege escalation)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last update." }
+      },
+      "required": ["userId", "displayName", "consentMedicalData", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "Hospital": {
+      "title": "Hospital",
+      "description": "Institutional hospital record with published prices, room inventory, doctors, facilities, insurance, and government schemes. Contains no patient PII.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "description": "Hospital administrator Firebase Auth UID." },
+        "name": { "type": "string", "description": "Hospital name." },
+        "city": { "type": "string", "description": "City name." },
+        "state": { "type": "string", "description": "State name." },
+        "address": { "type": "string", "description": "Full address." },
+        "phone": { "type": "string", "description": "Public hospital reception phone." },
+        "latitude": { "type": "number", "description": "Latitude coordinate." },
+        "longitude": { "type": "number", "description": "Longitude coordinate." },
+        "specialties": { "type": "string", "description": "Bounded list of medical specialties." },
+        "facilities": { "type": "string", "description": "Bounded list of available hospital facilities." },
+        "emergencyAvailable": { "type": "boolean", "description": "24x7 emergency department status." },
+        "verifiedStatus": { "type": "string", "enum": ["verified", "pending", "demo"], "description": "Pricing and listing verification state." },
+        "simulatedDemo": { "type": "boolean", "description": "Flag indicating synthetic demo hospital." },
+        "hasVerifiedRating": { "type": "boolean", "description": "Whether rating comes from verified data." },
+        "rating": { "type": "number", "description": "Verified rating out of 5.0." },
+        "consultationFeeMin": { "type": "integer", "description": "Minimum OPD consultation fee in INR." },
+        "consultationFeeMax": { "type": "integer", "description": "Maximum OPD consultation fee in INR." },
+        "generalWardPrice": { "type": "integer", "description": "General ward per-day rate in INR." },
+        "privateRoomPrice": { "type": "integer", "description": "Single private room per-day rate in INR." },
+        "icuPrice": { "type": "integer", "description": "ICU bed per-day rate in INR." },
+        "totalBeds": { "type": "integer", "description": "Total beds." },
+        "availableBeds": { "type": "integer", "description": "Available beds." },
+        "priceEffectiveDate": { "type": "string", "description": "ISO date when published prices took effect." },
+        "acceptedInsurance": { "type": "string", "description": "Bounded list of accepted insurance providers." },
+        "governmentSchemes": { "type": "string", "description": "Bounded list of empaneled govt schemes." },
+        "doctors": { "type": "string", "description": "Bounded list of doctor profiles and schedules." },
+        "diagnostics": { "type": "string", "description": "Bounded list of diagnostic tests and published INR prices." },
+        "treatments": { "type": "string", "description": "Bounded list of treatments/packages and published INR prices." },
+        "rooms": { "type": "string", "description": "Bounded list of room categories and inventory." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last update." }
+      },
+      "required": ["ownerUid", "name", "city", "state", "address", "phone", "emergencyAvailable", "verifiedStatus", "simulatedDemo", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Patient appointment booking scoped under /users/{userId}/appointments.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "hospitalId": { "type": "string" },
+        "hospitalName": { "type": "string" },
+        "doctorName": { "type": "string" },
+        "specialty": { "type": "string" },
+        "slotDate": { "type": "string" },
+        "slotTime": { "type": "string" },
+        "consultationFee": { "type": "integer" },
+        "status": { "type": "string", "enum": ["requested", "confirmed", "cancelled", "completed"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "hospitalId", "hospitalName", "doctorName", "specialty", "slotDate", "slotTime", "consultationFee", "status", "createdAt", "updatedAt"]
+    },
+    "MedicalReport": {
+      "title": "MedicalReport",
+      "description": "Analyzed medical report metadata and structured AI explanation (no raw binary stored in Firestore).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "sourceType": { "type": "string", "enum": ["image", "pdf", "text"] },
+        "language": { "type": "string", "enum": ["en", "hi"] },
+        "summary": { "type": "string" },
+        "disclaimer": { "type": "string" },
+        "outOfRangeCount": { "type": "integer" },
+        "parameters": { "type": "string" },
+        "completedTests": { "type": "string" },
+        "pendingOrderedTests": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "sourceType", "language", "summary", "disclaimer", "outOfRangeCount", "createdAt", "updatedAt"]
+    },
+    "Bill": {
+      "title": "Bill",
+      "description": "Transparent itemized estimated and actual medical bill with exclusions and variance disclosures.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "hospitalId": { "type": "string" },
+        "hospitalName": { "type": "string" },
+        "treatmentName": { "type": "string" },
+        "roomCategory": { "type": "string" },
+        "stayDays": { "type": "integer" },
+        "estimatedTotal": { "type": "integer" },
+        "actualTotal": { "type": "integer" },
+        "insuranceName": { "type": "string" },
+        "schemeName": { "type": "string" },
+        "priceSource": { "type": "string" },
+        "verificationStatus": { "type": "string", "enum": ["verified", "indicative", "unavailable"] },
+        "exclusionsNote": { "type": "string" },
+        "varianceReason": { "type": "string" },
+        "paymentStatus": { "type": "string", "enum": ["estimate", "pending", "paid", "partially_paid"] },
+        "lineItems": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "hospitalId", "hospitalName", "treatmentName", "roomCategory", "stayDays", "estimatedTotal", "verificationStatus", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "InsurancePolicy": {
+      "title": "InsurancePolicy",
+      "description": "Patient insurance or government healthcare scheme entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "providerName": { "type": "string" },
+        "policyType": { "type": "string", "enum": ["govt_scheme", "private_insurance", "corporate"] },
+        "maskedNumber": { "type": "string" },
+        "coverageLimit": { "type": "integer" },
+        "verificationStatus": { "type": "string", "enum": ["unverified", "pending", "verified"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "providerName", "policyType", "maskedNumber", "coverageLimit", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "EmergencyRequest": {
+      "title": "EmergencyRequest",
+      "description": "Emergency assistance request with consent-based location sharing and simulated hospital status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "specialty": { "type": "string" },
+        "description": { "type": "string" },
+        "city": { "type": "string" },
+        "locationShared": { "type": "boolean" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "status": { "type": "string", "enum": ["searching", "accepted", "en_route", "cancelled"] },
+        "acceptedHospitalName": { "type": "string" },
+        "acceptedHospitalPhone": { "type": "string" },
+        "acceptedBedType": { "type": "string" },
+        "aiGuidance": { "type": "string" },
+        "simulatedDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "specialty", "description", "city", "locationShared", "status", "simulatedDemo", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "AI healthcare assistant chat message scoped under /users/{userId}/chat_messages.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "sender": { "type": "string", "enum": ["user", "assistant"] },
+        "text": { "type": "string" },
+        "language": { "type": "string", "enum": ["en", "hi"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "sender", "text", "language", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable per-user audit event log for sensitive healthcare actions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "action": { "type": "string" },
+        "resourceType": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "action", "resourceType", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/hospitals/{hospitalId}": {
+      "schema": { "$ref": "Hospital" },
+      "description": "Publicly readable (authenticated) hospital directory with published prices and admin-only mutations."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "PatientProfile" },
+      "description": "Private patient profile isolated to request.auth.uid == userId."
+    },
+    "/users/{userId}/appointments/{appointmentId}": {
+      "schema": { "$ref": "Appointment" },
+      "description": "Patient appointments isolated to owner."
+    },
+    "/users/{userId}/reports/{reportId}": {
+      "schema": { "$ref": "MedicalReport" },
+      "description": "AI-analyzed medical report records isolated to owner."
+    },
+    "/users/{userId}/bills/{billId}": {
+      "schema": { "$ref": "Bill" },
+      "description": "Transparent itemized medical bills and estimates isolated to owner."
+    },
+    "/users/{userId}/insurance/{policyId}": {
+      "schema": { "$ref": "InsurancePolicy" },
+      "description": "Patient insurance and government scheme details isolated to owner."
+    },
+    "/users/{userId}/emergencies/{requestId}": {
+      "schema": { "$ref": "EmergencyRequest" },
+      "description": "Patient emergency requests isolated to owner."
+    },
+    "/users/{userId}/chat_messages/{messageId}": {
+      "schema": { "$ref": "ChatMessage" },
+      "description": "AI Healthcare Assistant messages isolated to owner."
+    },
+    "/users/{userId}/audit_logs/{logId}": {
+      "schema": { "$ref": "AuditLog" },
+      "description": "Immutable sensitive-action audit records isolated to owner."
+    }
+  }
+}
